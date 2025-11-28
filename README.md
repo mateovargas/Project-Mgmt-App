@@ -1,0 +1,1 @@
+App to practice MERN stack with GraphQL API
