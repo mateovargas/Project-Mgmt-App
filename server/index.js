@@ -1,5 +1,6 @@
-import express from 'express';
+import cors from 'cors';
 import dotenv from 'dotenv';
+import express from 'express';
 import { graphqlHTTP } from 'express-graphql';
 import colors from 'colors';
 
@@ -14,6 +15,8 @@ const PORT = process.env.PORT || 5000;
 const app = express();
 
 connectDB();
+
+app.use(cors());
 
 app.use('/graphql', graphqlHTTP({
     schema,
