@@ -6,6 +6,7 @@ import Projects from '../components/Projects';
 const HomeScreen = () => {
     return (
         <>
+
             <AddClientModal />
             <AddProjectModal />
             <Projects />

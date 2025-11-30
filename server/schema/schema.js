@@ -130,7 +130,8 @@ const mutation = new GraphQLObjectType({
                     type: GraphQLNonNull(GraphQLID)
                 }
             },
-            resolve(parent, args) {
+            async resolve(parent, args) {
+                await Project.deleteMany({ clientId: args.id });
                 return Client.findByIdAndDelete(args.id);
             }
         },
@@ -176,39 +177,39 @@ const mutation = new GraphQLObjectType({
             resolve(parent, args) {
                 return Project.findByIdAndDelete(args.id);
             }
+        },
+        updateProject: {
+            type: ProjectType,
+            args: {
+                id: { type: GraphQLNonNull(GraphQLID) },
+                name: { type: GraphQLString },
+                description: { type: GraphQLString },
+                status: {
+                    type: new GraphQLEnumType({
+                        name: 'UpdateProjectStatus',
+                        values: {
+                            'new': { value: 'Not Started' },
+                            'progress': { value: 'In Progress' },
+                            'completed': { value: 'Completed' }
+                        }
+                    }),
+                },
+            },
+            resolve(parent, args) {
+                return Project.findByIdAndUpdate(
+                    args.id,
+                    {
+                        $set: {
+                            name: args.name,
+                            description: args.description,
+                            status: args.status,
+                        },
+                    },
+                    { new: true }
+                );
+            }
         }
     },
-    updateProject: {
-        type: ProjectType,
-        args: {
-            id: { type: GraphQLNonNull(GraphQLID) },
-            name: { type: GraphQLString },
-            description: { type: GraphQLString },
-            status: {
-                type: new GraphQLEnumType({
-                    name: 'UpdateProjectStatus',
-                    values: {
-                        'new': { value: 'Not Started' },
-                        'progress': { value: 'In Progress' },
-                        'completed': { value: 'Completed' }
-                    }
-                }),
-            },
-        },
-        resolve(parent, args) {
-            return Project.findByIdAndUpdate(
-                args.id,
-                {
-                    $set: {
-                        name: args.name,
-                        description: args.description,
-                        status: args.status,
-                    },
-                },
-                { new: true }
-            );
-        }
-    }
 });
 
 const schema = new GraphQLSchema({

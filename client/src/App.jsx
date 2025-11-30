@@ -2,6 +2,8 @@ import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client/react';
 import { Container } from 'react-bootstrap';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import Header from './components/Header';
 import HomeScreen from './pages/HomeScreen';
@@ -38,6 +40,7 @@ function App() {
     <>
       <ApolloProvider client={client}>
         <BrowserRouter>
+          <ToastContainer position="top-center" autoClose={1500} />
           <Header />
           <Container className='my-2'>
             <Routes>

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 import { FaList } from 'react-icons/fa';
 import { LuSaveOff } from "react-icons/lu";
-import { MdAdd, MdSave } from "react-icons/md";
+import { MdSave } from "react-icons/md";
+import { toast } from 'react-toastify';
 
 import { ADD_PROJECT } from '../mutations/projectMutations';
 import { GET_CLIENTS } from '../queries/clientQueries';
@@ -18,9 +19,6 @@ const AddProjectModal = () => {
     const [show, setShow] = useState(false);
 
     const { data, error, loading } = useQuery(GET_CLIENTS)
-
-    if (loading) return null
-    if (error) return alert('Something went wrong');
 
     const [addProject] = useMutation(ADD_PROJECT, {
         variables: {
@@ -50,22 +48,29 @@ const AddProjectModal = () => {
 
     const handleShow = () => setShow(true);
 
-    const onSubmit = (e) => {
+    const onSubmit = async (e) => {
         e.preventDefault();
         if (name === '' || description === '' || status === '' || clientId === '') {
-            alert('Please fill in all fields for the project.');
+            toast.error('Please fill in all project fields');
+            return;
         }
-        addProject(clientId, description, name, status);
-        setClientId('');
-        setName('');
-        setDescription('');
-        setStatus('new');
-        setShow(false);
+        try {
+            await addProject({
+                variables: { name, description, status, clientId },
+            });
+            handleClose();
+            toast.success('Project added');
+        } catch (err) {
+            toast.error(`Could not save project ${err.message}`);
+        }
     }
+
+    if (loading) return null
+    if (error) return alert('Something went wrong');
 
     return (
         <>
-            <Button variant="primary" onClick={handleShow}>
+            <Button variant="primary" onClick={handleShow} className='me-2'>
                 New Project <FaList className='mb-1' />
             </Button>
 
@@ -81,7 +86,6 @@ const AddProjectModal = () => {
                             </Form.Label>
                             <Form.Control
                                 type='text'
-                                id='name'
                                 placeholder="Enter Project Name"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
@@ -93,7 +97,6 @@ const AddProjectModal = () => {
                             </Form.Label>
                             <Form.Control
                                 as='textarea'
-                                id='description'
                                 placeholder="Enter Project Description"
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
@@ -104,28 +107,32 @@ const AddProjectModal = () => {
                                 Project Status
                             </Form.Label>
                             <Form.Select
-                                id='status'
                                 placeholder="Set Initial Project Status"
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
 
                             >
-                                <option value="new">Not Started</option>
-                                <option value="progress">In Progress</option>
-                                <option value="completed">Completed</option>
+                                <option key='default' value=''>Select Status</option>
+                                <option key='new' value="new">Not Started</option>
+                                <option key='progress' value="progress">In Progress</option>
+                                <option key='completed' value="completed">Completed</option>
                             </Form.Select>
                         </Form.Group>
                         <Form.Group className='my-2' controlId='clientId'>
                             <Form.Label>
-                                ClientId
+                                Client
                             </Form.Label>
-                            <Form.Control
-                                type='text'
-                                id='clientId'
-                                placeholder="Set Client ID for Project"
+                            <Form.Select
+                                placeholder="Choose a Client"
                                 value={clientId}
-                                onChange={(e) => setStatus(e.target.value)}
-                            />
+                                onChange={(e) => setClientId(e.target.value)}
+
+                            >
+                                <option key='default' value=''>Select Client</option>
+                                {data.clients.map((client) => (
+                                    <option key={client.id} value={client.id}>{client.name}</option>
+                                ))}
+                            </Form.Select>
                         </Form.Group>
                         <Button variant="primary" type="submit" className='me-1'>
                             Save Project <MdSave className='mb-1' />

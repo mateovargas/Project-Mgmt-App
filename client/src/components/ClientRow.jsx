@@ -4,6 +4,7 @@ import { MdDelete } from 'react-icons/md';
 
 import { DELETE_CLIENT } from '../mutations/clientMutations';
 import { GET_CLIENTS } from '../queries/clientQueries';
+import { GET_PROJECTS } from '../queries/projectQueries';
 
 
 const ClientRow = ({ client }) => {
@@ -12,7 +13,8 @@ const ClientRow = ({ client }) => {
         variables: {
             id: client.id
         },
-        update(cache, { data: { deleteClient } }) {
+        refetchQueries: [{ query: GET_CLIENTS }, { query: GET_PROJECTS }]
+        /**update(cache, { data: { deleteClient } }) {
             const { clients } = cache.readQuery({
                 query: GET_CLIENTS
             });
@@ -20,7 +22,7 @@ const ClientRow = ({ client }) => {
                 query: GET_CLIENTS,
                 data: { clients: clients.filter(client => client.id !== deleteClient.id) }
             })
-        },
+        },**/
     });
 
     return (

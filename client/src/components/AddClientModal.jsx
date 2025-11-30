@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 import { LuSaveOff } from "react-icons/lu";
 import { MdAdd, MdSave } from "react-icons/md";
+import { toast } from 'react-toastify';
 
 import { ADD_CLIENT } from '../mutations/clientMutations';
 import { GET_CLIENTS } from '../queries/clientQueries';
@@ -40,21 +41,24 @@ const AddClientModal = () => {
 
     const handleShow = () => setShow(true);
 
-    const onSubmit = (e) => {
+    const onSubmit = async (e) => {
         e.preventDefault();
         if (name === '' || email === '' || phone === '') {
-            alert('Please fill in all fields for the client.');
+            toast.error('Please fill in all client fields');
+            return;
         }
-        addClient(name, email, phone);
-        setEmail('');
-        setName('');
-        setPhone('');
-        setShow(false);
+        try {
+            await addClient({ variables: { name, email, phone } });
+            toast.success('Client added');
+            handleClose();
+        } catch (err) {
+            toast.error(`Could not save client: ${err.message}`);
+        }
     }
 
     return (
         <>
-            <Button variant="secondary" onClick={handleShow}>
+            <Button variant="secondary" onClick={handleShow} className='me-2'>
                 Add Client <MdAdd className='mb-1' />
             </Button>
 
